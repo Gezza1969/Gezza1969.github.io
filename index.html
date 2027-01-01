@@ -4,32 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indiana Gormley and the Lost Temple</title>
+<title>Fat Bloke and the Lost Temple</title>
 <style>
-body {
-  background: #172d29;
-  color: #ffe5ad;
-  text-align: center;
-  font-family: Georgia, serif;
-  margin: 12px;
-}
-canvas {
-  width: min(96%, 960px);
-  background: #a9c8a0;
-  border: 3px solid #b99555;
-  border-radius: 12px;
-}
-button {
-  font-size: 20px;
-  padding: 12px;
-  margin: 4px;
-  border-radius: 8px;
-  touch-action: none;
-}
+body{background:#172d29;color:#ffe5ad;text-align:center;font:18px Georgia;margin:12px}
+canvas{width:min(96%,960px);border:3px solid #b99555;border-radius:12px}
+button{font-size:20px;padding:12px;margin:4px;border-radius:8px;touch-action:none}
 </style>
 </head>
 <body>
-<h1>Indiana Gormley</h1>
+<h1>Fat Bloke</h1>
 <h2>And the Lost Temple</h2>
 <canvas id="game" width="960" height="420"></canvas>
 <p id="message">Find the ancient inscription. Beware the pit!</p>
@@ -40,97 +23,133 @@ button {
 <button onclick="location.reload()">Restart</button>
 <p>Arrow keys to move · Space to jump · E to investigate</p>
 <script>
-const canvas = document.getElementById('game');
-const g = canvas.getContext('2d');
-const message = document.getElementById('message');
-const keys = {};
-let x = 75, y = 330, v = 0;
-let clue = false, door = false, win = false, grounded = true;
+const g=document.getElementById('game').getContext('2d');
+const message=document.getElementById('message');
+const keys={};
+let x=75,y=330,v=0,facing=1;
+let clue=false,door=false,win=false,grounded=true;
 
-function rect(x,y,w,h,color) {
-  g.fillStyle = color;
-  g.fillRect(x,y,w,h);
+function rect(x,y,w,h,c){
+  g.fillStyle=c;g.fillRect(x,y,w,h);
 }
-function oval(x,y,a,b,color) {
-  g.fillStyle = color;
-  g.beginPath();
-  g.ellipse(x,y,a,b,0,0,Math.PI*2);
-  g.fill();
+function oval(x,y,a,b,c){
+  g.fillStyle=c;g.beginPath();
+  g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill();
 }
-function say(text) {
-  message.textContent = text;
+function say(t){message.textContent=t}
+function jump(){
+  if(grounded&&!win){v=-14;grounded=false}
 }
-function jump() {
-  if (grounded && !win) {
-    v = -14;
-    grounded = false;
-  }
-}
-function inspect() {
-  if (win) return;
-  if (Math.abs(x-235)<65) {
-    clue = true;
+function inspect(){
+  if(win)return;
+  if(Math.abs(x-235)<65){
+    clue=true;
     say('The inscription reads: SUN opens the golden door.');
-  } else if (Math.abs(x-690)<85 && !door) {
-    if (!clue) {
-      say('Find the ancient inscription first.');
-      return;
-    }
-    const answer = prompt('Which symbol opens the door: MOON, SUN or STAR?');
-    if (answer && answer.trim().toUpperCase()==='SUN') {
-      door = true;
+  }else if(Math.abs(x-690)<85&&!door){
+    if(!clue){say('Find the ancient inscription first.');return}
+    const a=prompt('Which symbol opens the door: MOON, SUN or STAR?');
+    if(a&&a.trim().toUpperCase()==='SUN'){
+      door=true;
       say('The secret door opens! Find the treasure.');
-    } else {
-      say('The door remains closed.');
-    }
-  } else if (x>820 && door) {
-    win = true;
-    say('Treasure discovered! Congratulations, Indiana Gormley!');
-  } else {
-    say('Nothing to investigate here.');
-  }
+    }else say('The door remains closed.');
+  }else if(x>820&&door){
+    win=true;
+    say('Treasure discovered! Fat Bloke wins!');
+  }else say('Nothing to investigate here.');
 }
-window.addEventListener('keydown', e => {
-  if (['ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
-  keys[e.key] = true;
-  if (e.key===' ') jump();
-  if (e.key.toLowerCase()==='e' && !e.repeat) inspect();
+window.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys[e.key]=true;
+  if(e.key===' ')jump();
+  if(e.key.toLowerCase()==='e'&&!e.repeat)inspect();
 });
-window.addEventListener('keyup', e => keys[e.key]=false);
-window.addEventListener('blur', () => {
-  for (const key in keys) keys[key]=false;
+window.addEventListener('keyup',e=>keys[e.key]=false);
+window.addEventListener('blur',()=>{
+  for(const key in keys)keys[key]=false;
 });
-for (const [id,key] of [['left','ArrowLeft'],['right','ArrowRight']]) {
-  const button = document.getElementById(id);
-  button.onpointerdown = e => {
-    button.setPointerCapture(e.pointerId);
-    keys[key]=true;
+for(const [id,key] of [['left','ArrowLeft'],['right','ArrowRight']]){
+  const b=document.getElementById(id);
+  b.onpointerdown=e=>{
+    b.setPointerCapture(e.pointerId);keys[key]=true;
   };
-  button.onpointerup = button.onpointercancel = () => keys[key]=false;
+  b.onpointerup=b.onpointercancel=()=>keys[key]=false;
 }
 document.getElementById('jump').onclick=jump;
 document.getElementById('inspect').onclick=inspect;
 
-function loop() {
-  if (!win) {
-    x=Math.max(22,Math.min(930,x+4*((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))));
-    if (!door && x>690) x=690;
+function drawFatBloke(){
+  const walking=grounded&&(keys.ArrowLeft||keys.ArrowRight);
+  const step=walking?Math.sin(Date.now()/75)*7:0;
+  g.save();
+  g.translate(x,y);
+  g.scale(facing,1);
+
+  // Boots and trousers
+  oval(-9+step,-8,7,13,'#645541');
+  oval(9-step,-8,7,13,'#645541');
+  oval(-9+step,3,10,5,'#352a20');
+  oval(9-step,3,10,5,'#352a20');
+
+  // Round belly and green jacket
+  oval(0,-26,23,23,'#365c40');
+  oval(5,-25,16,19,'#d4bc83');
+  rect(-18,-17,36,6,'#493528');
+  rect(2,-18,9,8,'#d4a74e');
+  rect(4,-16,5,4,'#493528');
+
+  // Head, nose and grey goatee
+  oval(0,-57,15,16,'#e9b789');
+  oval(14,-55,5,4,'#e9b789');
+  oval(7,-59,2,2,'#302820');
+  oval(10,-48,7,3,'#77736e');
+  oval(8,-44,6,7,'#a4a09a');
+
+  // Brown fedora with dark hatband
+  oval(0,-71,25,5,'#59402a');
+  rect(-15,-86,30,15,'#89633c');
+  oval(0,-85,15,5,'#89633c');
+  oval(0,-88,8,2,'#65472d');
+  rect(-15,-76,30,5,'#30271e');
+
+  // Arm and hand
+  oval(20,-29+step/3,7,13,'#365c40');
+  oval(24,-18+step/3,5,6,'#e9b789');
+
+  // Coiled leather whip
+  g.save();
+  g.translate(27,-12+step/2);
+  g.rotate(step/35);
+  g.strokeStyle='#59351d';
+  g.lineWidth=3;
+  g.beginPath();
+  g.ellipse(7,3,11,13,0,0,Math.PI*2);
+  g.stroke();
+  g.beginPath();
+  g.ellipse(7,3,7,9,0,0,Math.PI*2);
+  g.stroke();
+  g.beginPath();
+  g.moveTo(15,12);
+  g.quadraticCurveTo(23,17,18,23);
+  g.stroke();
+  rect(-3,-11,5,15,'#39291e');
+  g.restore();
+  g.restore();
+}
+
+function loop(){
+  if(!win){
+    const move=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
+    if(move)facing=move;
+    x=Math.max(22,Math.min(930,x+4*move));
+    if(!door&&x>690)x=690;
     const previousY=y;
-    v+=0.55;
-    y+=v;
-    const pit=x>380 && x<505;
-    if (previousY<=330 && y>=330 && !pit && v>=0) {
-      y=330;
-      v=0;
-      grounded=true;
-    } else {
-      grounded=false;
-    }
-    if (y>470) {
-      x=75;
-      y=330;
-      v=0;
-      grounded=true;
+    v+=0.55;y+=v;
+    const pit=x>380&&x<505;
+    if(previousY<=330&&y>=330&&!pit&&v>=0){
+      y=330;v=0;grounded=true;
+    }else grounded=false;
+    if(y>470){
+      x=75;y=330;v=0;grounded=true;
       say('Back to the entrance. Jump before the edge!');
     }
   }
@@ -140,7 +159,7 @@ function loop() {
   sky.addColorStop(1,'#507d65');
   rect(0,0,960,420,sky);
 
-  for (let i=0;i<12;i++) {
+  for(let i=0;i<12;i++){
     const a=i*88;
     rect(a+20,75,20,270,'#526a48');
     oval(a+30,80,70,55,'#668d59');
@@ -148,8 +167,8 @@ function loop() {
   }
 
   rect(550,95,410,255,'#a18c68');
-  for (let i=0;i<8;i++) {
-    for (let j=0;j<5;j++) {
+  for(let i=0;i<8;i++){
+    for(let j=0;j<5;j++){
       g.strokeStyle='#796e55';
       g.strokeRect(550+i*55,95+j*52,55,52);
     }
@@ -157,7 +176,6 @@ function loop() {
 
   rect(710,180,85,170,door?'#28332d':'#65543d');
   oval(752,180,42,35,door?'#28332d':'#65543d');
-
   rect(0,350,380,70,'#725b3c');
   rect(505,350,455,70,'#725b3c');
   rect(0,345,380,8,'#5e8b42');
@@ -173,23 +191,17 @@ function loop() {
   oval(882,310,28,12,'#e9b94d');
   rect(879,315,7,10,'#ffe49a');
 
-  oval(x,y-23,14,19,'#a56b3e');
-  oval(x,y-49,13,13,'#e9b789');
-  oval(x,y-61,21,5,'#62462c');
-  oval(x,y-67,12,9,'#795638');
-  oval(x+5,y-48,2,2,'#302820');
+  drawFatBloke();
 
-  const step=grounded&&(keys.ArrowLeft||keys.ArrowRight)
-    ? Math.sin(Date.now()/75)*7 : 0;
-  oval(x-7+step,y-5,6,12,'#57452f');
-  oval(x+7-step,y-5,6,12,'#57452f');
-  oval(x-14,y-23,5,12,'#d7a475');
-
-  if (win) {
-    rect(180,130,600,100,'#273c31');
+  if(win){
+    rect(180,130,600,110,'#273c31');
     g.fillStyle='#ffe19a';
     g.font='32px Georgia';
-    g.fillText('The Lost Temple — conquered!',265,190);
+    g.textAlign='center';
+    g.fillText('The Lost Temple — conquered!',480,175);
+    g.font='22px Georgia';
+    g.fillText('Well done, Fat Bloke!',480,210);
+    g.textAlign='start';
   }
   requestAnimationFrame(loop);
 }
