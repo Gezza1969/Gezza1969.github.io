@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indiana Gormley and the Lost Temple</title>
+<style>
+body {
+  background: #172d29;
+  color: #ffe5ad;
+  text-align: center;
+  font-family: Georgia, serif;
+  margin: 12px;
+}
+canvas {
+  width: min(96%, 960px);
+  background: #a9c8a0;
+  border: 3px solid #b99555;
+  border-radius: 12px;
+}
+button {
+  font-size: 20px;
+  padding: 12px;
+  margin: 4px;
+  border-radius: 8px;
+  touch-action: none;
+}
+</style>
+</head>
+<body>
+<h1>Indiana Gormley</h1>
+<h2>And the Lost Temple</h2>
+<canvas id="game" width="960" height="420"></canvas>
+<p id="message">Find the ancient inscription. Beware the pit!</p>
+<button id="left">◀</button>
+<button id="right">▶</button>
+<button id="jump">Jump</button>
+<button id="inspect">Investigate</button>
+<button onclick="location.reload()">Restart</button>
+<p>Arrow keys to move · Space to jump · E to investigate</p>
+<script>
+const canvas = document.getElementById('game');
+const g = canvas.getContext('2d');
+const message = document.getElementById('message');
+const keys = {};
+let x = 75, y = 330, v = 0;
+let clue = false, door = false, win = false, grounded = true;
+
+function rect(x,y,w,h,color) {
+  g.fillStyle = color;
+  g.fillRect(x,y,w,h);
+}
+function oval(x,y,a,b,color) {
+  g.fillStyle = color;
+  g.beginPath();
+  g.ellipse(x,y,a,b,0,0,Math.PI*2);
+  g.fill();
+}
+function say(text) {
+  message.textContent = text;
+}
+function jump() {
+  if (grounded && !win) {
+    v = -14;
+    grounded = false;
+  }
+}
+function inspect() {
+  if (win) return;
+  if (Math.abs(x-235)<65) {
+    clue = true;
+    say('The inscription reads: SUN opens the golden door.');
+  } else if (Math.abs(x-690)<85 && !door) {
+    if (!clue) {
+      say('Find the ancient inscription first.');
+      return;
+    }
+    const answer = prompt('Which symbol opens the door: MOON, SUN or STAR?');
+    if (answer && answer.trim().toUpperCase()==='SUN') {
+      door = true;
+      say('The secret door opens! Find the treasure.');
+    } else {
+      say('The door remains closed.');
+    }
+  } else if (x>820 && door) {
+    win = true;
+    say('Treasure discovered! Congratulations, Indiana Gormley!');
+  } else {
+    say('Nothing to investigate here.');
+  }
+}
+window.addEventListener('keydown', e => {
+  if (['ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  keys[e.key] = true;
+  if (e.key===' ') jump();
+  if (e.key.toLowerCase()==='e' && !e.repeat) inspect();
+});
+window.addEventListener('keyup', e => keys[e.key]=false);
+window.addEventListener('blur', () => {
+  for (const key in keys) keys[key]=false;
+});
+for (const [id,key] of [['left','ArrowLeft'],['right','ArrowRight']]) {
+  const button = document.getElementById(id);
+  button.onpointerdown = e => {
+    button.setPointerCapture(e.pointerId);
+    keys[key]=true;
+  };
+  button.onpointerup = button.onpointercancel = () => keys[key]=false;
+}
+document.getElementById('jump').onclick=jump;
+document.getElementById('inspect').onclick=inspect;
+
+function loop() {
+  if (!win) {
+    x=Math.max(22,Math.min(930,x+4*((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))));
+    if (!door && x>690) x=690;
+    const previousY=y;
+    v+=0.55;
+    y+=v;
+    const pit=x>380 && x<505;
+    if (previousY<=330 && y>=330 && !pit && v>=0) {
+      y=330;
+      v=0;
+      grounded=true;
+    } else {
+      grounded=false;
+    }
+    if (y>470) {
+      x=75;
+      y=330;
+      v=0;
+      grounded=true;
+      say('Back to the entrance. Jump before the edge!');
+    }
+  }
+
+  const sky=g.createLinearGradient(0,0,0,420);
+  sky.addColorStop(0,'#e9dca2');
+  sky.addColorStop(1,'#507d65');
+  rect(0,0,960,420,sky);
+
+  for (let i=0;i<12;i++) {
+    const a=i*88;
+    rect(a+20,75,20,270,'#526a48');
+    oval(a+30,80,70,55,'#668d59');
+    oval(a,30,60,40,'#38664c');
+  }
+
+  rect(550,95,410,255,'#a18c68');
+  for (let i=0;i<8;i++) {
+    for (let j=0;j<5;j++) {
+      g.strokeStyle='#796e55';
+      g.strokeRect(550+i*55,95+j*52,55,52);
+    }
+  }
+
+  rect(710,180,85,170,door?'#28332d':'#65543d');
+  oval(752,180,42,35,door?'#28332d':'#65543d');
+
+  rect(0,350,380,70,'#725b3c');
+  rect(505,350,455,70,'#725b3c');
+  rect(0,345,380,8,'#5e8b42');
+  rect(505,345,455,8,'#5e8b42');
+  rect(380,400,125,20,'#233e3c');
+
+  rect(210,275,50,70,'#8c8264');
+  g.fillStyle='#ffe0a0';
+  g.font='28px Georgia';
+  g.fillText('☀',220,310);
+
+  rect(855,310,55,35,'#ae7834');
+  oval(882,310,28,12,'#e9b94d');
+  rect(879,315,7,10,'#ffe49a');
+
+  oval(x,y-23,14,19,'#a56b3e');
+  oval(x,y-49,13,13,'#e9b789');
+  oval(x,y-61,21,5,'#62462c');
+  oval(x,y-67,12,9,'#795638');
+  oval(x+5,y-48,2,2,'#302820');
+
+  const step=grounded&&(keys.ArrowLeft||keys.ArrowRight)
+    ? Math.sin(Date.now()/75)*7 : 0;
+  oval(x-7+step,y-5,6,12,'#57452f');
+  oval(x+7-step,y-5,6,12,'#57452f');
+  oval(x-14,y-23,5,12,'#d7a475');
+
+  if (win) {
+    rect(180,130,600,100,'#273c31');
+    g.fillStyle='#ffe19a';
+    g.font='32px Georgia';
+    g.fillText('The Lost Temple — conquered!',265,190);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
